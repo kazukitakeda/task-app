@@ -2,12 +2,12 @@ generator client {
     provider = "prisma-client-js"
 }
 
-datasource = db {
+datasource db {
     provider = "postgresql"
     url      = env("DATABASE_URL")
 }
 
-//ユーザー
+// ユーザー
 model User {
     id      Int   @id @default(autoincrement())
     name    String @db.VarChar(50)
@@ -17,13 +17,33 @@ model User {
     updatedAt DateTime @updatedAt @map("updated_at")
 
     @@map("users")
+    tasks Task[]
 }
 
-//タスク
+// タスク
 
 model Task {
    id      Int   @id @default(autoincrement())
    title   String  @db.VarChar(100)
    detail  String?  @db.VarChar(1000)
-   due_date  DateTime?
+   dueDate  DateTime?  @db.Date @map("due_date")
+   done    Boolean    @default(false)
+   userId  Int      @map("user_id")
+   createdAt  DateTime   @default(now()) @map("created_at")
+   updatedAt   DateTime   @updatedAt  @map("updated_at")
+
+   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+   @@map("tasks")
+   comments Comment[]
+
 }
+ // コメント
+model Comment {
+    id    Int   @id @default(autoincrement())
+    body  String  @db.VarChar(500)
+    taskId   Int    @map("task_id")
+    createdAt  DateTime  @default(now()) @map("created_at")
+
+task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+@@map("comments")
+} 
