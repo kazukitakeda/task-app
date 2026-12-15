@@ -32,7 +32,7 @@ try {
     });
 
 if (q !== "") {
-    tasks = tasks.filter((task) => task.title.includes(q));
+    tasks = tasks.filter((task) => task.title.includes(q) || (task.detail || "").includes(q));
 }
 if(done === "true") {
     tasks = tasks.filter((task) => task.done === true);
