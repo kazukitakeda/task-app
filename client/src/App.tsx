@@ -1,12 +1,7 @@
 import { useState } from "react";
+import type { Task } from "./features/task/taskType";
+import { TaskItem } from "./features/task/components/TaskItem";
 
-type Task = {
-  id: number;
-  title: string;
-  detail: string | null;
-  dueDate: string | null;
-  done: boolean;
-};
 
 export default function App() {
 
@@ -97,21 +92,11 @@ export default function App() {
 
         <ul>
           {tasks.map((task) => (
-            <li key={task.id}>
-              <input
-              type="checkbox"
-              checked={task.done}
-              onChange= {() => handleDone(task.id)}
-              />
-              <span
-              style={{textDecoration: task.done ? "line-through" : "none"}}>
-
-
-              {task.title}</span>
-              <span>({task.done ? "完了" : "未完了"})</span>
-              {task.dueDate !== null && <span>期限:{task.dueDate}</span>}
-              <button onClick={() => handleDelete(task.id)}>削除</button>
-            </li>
+           <TaskItem
+           key={task.id}
+           task={task}
+           handleDone={handleDone}
+           handleDelete={handleDelete}/>
           ))}
         </ul>
         </div>
