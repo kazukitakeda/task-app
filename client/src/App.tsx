@@ -1,105 +1,165 @@
-import { useState } from "react";
+import { useState, useEffect} from "react";
 import type { Task } from "./features/task/taskType";
-import { TaskItem } from "./features/task/components/TaskItem";
+import { TaskList } from "./features/task/components/TaskList";
+import { TaskForm } from "./features/task/components/TaskForm";
 
 
 export default function App() {
 
-  const [tasks, setTasks] = useState<Task[]>([
-  
-    { id: 1, title: "買い物に行く", detail: "牛乳を買う", dueDate: "2026-12-20", done: false},
-    { id: 2, title: "部屋の掃除", detail: null, dueDate: null, done: true },
-    { id: 3, title: "資料の提出", detail: "17時までに提出する", dueDate: "2026-12-18", done: false},
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [error, setError] = useState("");
+  const [q, setQ] = useState("");
+  const [done, setDone] = useState("");
 
-  ]);
- const [title, setTitle] = useState("")
-  const [dueDate,setDueDate] = useState("")
-  const [detail, setDetail] = useState("")
-  const [error, setError] = useState("")
+  async function loadTasks(searchQ: string, searchDone: string) {
+    try {
+      const res = await fetch("http://localhost:3000/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone);
+      const data = await res.json();
 
-  function handleAdd() {
-    if (title.trim() === "") {
-       setError ("タイトルを入力してください");
-       return;
-    };
-    
-
-       setTasks(tasks.concat({id: Date.now(), title: title.trim(),
-         detail: detail.trim() === "" ? null : detail.trim(), 
-        dueDate: dueDate === "" ? null : dueDate, done: false })
-       );
-
-       setError("");
-       setTitle("");
-       setDetail("");
-       setDueDate("");
-      
-  };
-
- function handleDone(id: number) {
-  setTasks (
-    tasks.map((task) => {
-      if (task.id === id) {
-        return {
-          id: task.id,
-          title: task.title,
-          detail: task.detail,
-          dueDate: task.dueDate,
-          done: !task.done,
-        };
+      if (!res.ok) {
+        setError(data.error);
+        return;
       }
-      return task;
-    })
-  );
+      setTasks(data.tasks);
+      setError("");
+    }catch{
+      setError("サーバーに繋がりませんでした");
+    }
+  }
+
+  useEffect(() => {
+    loadTasks("","");
+  },[q,done]);
+
+  function handleSearch() {
+    loadTasks(q, done);
+  }
+
+  function handleClear() {
+    setQ("");
+    setDone("");
+    loadTasks("","")
+  }
+
+  async function handleAdd(
+    title: string,
+    detaile: string | null,
+    dueDate: string | null
+  ) {
+    try {
+      const res = await fetch("http://localhost:3000/api/tasks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: title,
+          detail: detaile,
+          dueDate: dueDate,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error);
+        return;
+      }
+      setTasks(tasks.concat(data.task));
+      setError("");
+    }catch{
+      setError("サーバーに繋がりませんでした");
+    }
+  }
+   
+
+ async function handleDone(id: number) {
+  try{
+    const res = await fetch("http://localhost:3000/api/tasks/" + id + " /done", {
+      method: "PATCH",
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error);
+      return;
+    }
+
+    setTasks(
+      tasks.map((task) => {
+        if (task.id === id) {
+          return data.task;
+        }
+        return task;
+      })
+
+    );
+    setError("")
+ 
+      }catch {
+        setError("サーバーに繋がりませんでした");
+      }
+    
 
  }
 
- function handleDelete(id: number) {
-  setTasks(tasks.filter((task) => task.id !== id));
+ async function handleDelete(id: number) {
+  try{
+    const res = await fetch("http://localhost:3000/api/tasks/"+ id, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error);
+      return;
+    }
+
+    setTasks(
+      tasks.filter((task) => {
+        return task.id !== id;
+      })
+    );
+    setError("");
+  }catch {
+    setError("サーバーに繋がりませんでした");
+  }
  }
 
 
 
   return (
+    <div>
+      <h1>タスク一覧</h1>
+      {error !== "" && <p>{error}</p>}
+
       <div>
-        <h1>タスク一覧</h1>
-        <div>タイトル：
-          <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          ></input>
+        
+        <input
+        type="text"
+        placeholder="キーワードで探す"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+
+      状態：
+      <select value={done} onChange={(e) => setDone(e.target.value)}>
+        <option value="">表示するタスク▼</option>
+        <option value="false">未完了</option>
+        <option value="true">完了</option>
+      </select>
+      <button onClick={handleSearch}>さがす</button>
+      <button onClick={handleClear}>条件をクリア</button>
+      </div>
+
+    <TaskForm onAdd={handleAdd}/>
+    
+
+        <TaskList
+        tasks={tasks}
+        handleDone={handleDone}
+        handleDelete={handleDelete}/>
+
 
         </div>
-         <div>詳細：
-          <input
-          type="text"
-          value={detail}
-          onChange= {(e) => setDetail(e.target.value)}
-          />
-          </div>
-
-          <div>期限の入力欄：
-            <input
-            type="date"
-            value={dueDate}
-            onChange= {(e) => setDueDate(e.target.value)}
-            /> 
-            </div>
-
-            <button onClick={handleAdd} >追加</button>
-            {error !== "" && <p>{error}</p>}
-
-        <ul>
-          {tasks.map((task) => (
-           <TaskItem
-           key={task.id}
-           task={task}
-           handleDone={handleDone}
-           handleDelete={handleDelete}/>
-          ))}
-        </ul>
-        </div>
+        
   
     
   );
