@@ -10,20 +10,25 @@ export default function App() {
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [done, setDone] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function loadTasks(searchQ: string, searchDone: string) {
+    setLoading(true);
     try {
       const res = await fetch("http://localhost:3000/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone);
       const data = await res.json();
 
       if (!res.ok) {
         setError(data.error);
+        setLoading(false);
         return;
       }
       setTasks(data.tasks);
       setError("");
+      setLoading(false);
     }catch{
       setError("サーバーに繋がりませんでした");
+      setLoading(false);
     }
   }
 
@@ -128,7 +133,8 @@ export default function App() {
   return (
     <div>
       <h1>タスク一覧</h1>
-      {error !== "" && <p>{error}</p>}
+      {error !== "" && <p style={{ color: "red" }}>{error}</p>}
+      
 
       <div>
         
@@ -150,12 +156,19 @@ export default function App() {
       </div>
 
     <TaskForm onAdd={handleAdd}/>
-    
 
+     {loading ? (
+        <p>読み込み中...</p>
+      ) : tasks.length === 0 ? (
+        <p>表示するタスクがありません。下のフォームから追加してみましょう</p>
+      ) : (
         <TaskList
         tasks={tasks}
         handleDone={handleDone}
-        handleDelete={handleDelete}/>
+        handleDelete={handleDelete}
+        />
+      )
+      }
 
 
         </div>
