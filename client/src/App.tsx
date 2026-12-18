@@ -2,14 +2,14 @@ import { useState, useEffect} from "react";
 import type { Task } from "./features/task/taskType";
 import { TaskList } from "./features/task/components/TaskList";
 import { TaskForm } from "./features/task/components/TaskForm";
+import { TaskSearchForm} from "./features/task/components/TaskSearchForm";
 
 
 export default function App() {
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [error, setError] = useState("");
-  const [q, setQ] = useState("");
-  const [done, setDone] = useState("");
+ 
   const [loading, setLoading] = useState(false);
 
   async function loadTasks(searchQ: string, searchDone: string) {
@@ -34,17 +34,9 @@ export default function App() {
 
   useEffect(() => {
     loadTasks("","");
-  },[q,done]);
+  },[]);
 
-  function handleSearch() {
-    loadTasks(q, done);
-  }
-
-  function handleClear() {
-    setQ("");
-    setDone("");
-    loadTasks("","")
-  }
+ 
 
   async function handleAdd(
     title: string,
@@ -136,26 +128,15 @@ export default function App() {
       {error !== "" && <p style={{ color: "red" }}>{error}</p>}
       
 
-      <div>
-        
-        <input
-        type="text"
-        placeholder="キーワードで探す"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
-
-      状態：
-      <select value={done} onChange={(e) => setDone(e.target.value)}>
-        <option value="">表示するタスク▼</option>
-        <option value="false">未完了</option>
-        <option value="true">完了</option>
-      </select>
-      <button onClick={handleSearch}>さがす</button>
-      <button onClick={handleClear}>条件をクリア</button>
-      </div>
+     <TaskSearchForm onSearch= {loadTasks} />
 
     <TaskForm onAdd={handleAdd}/>
+
+
+    
+
+
+
 
      {loading ? (
         <p>読み込み中...</p>

@@ -32,25 +32,28 @@ export function TaskForm({
      return (
       <div>
         
-        <div>タイトル：
+        <div>
           <input
           type="text"
+          placeholder="タイトル入力（必須）"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           ></input>
 
         </div>
-         <div>詳細：
+         <div>
           <input
           type="text"
+          placeholder="詳細入力（任意）"
           value={detail}
           onChange= {(e) => setDetail(e.target.value)}
           />
           </div>
 
-          <div>期限の入力欄：
+          <div>
             <input
-            type="date"
+            type="text"
+            placeholder="期限(任意・日付)"
             value={dueDate}
             onChange= {(e) => setDueDate(e.target.value)}
             /> 
