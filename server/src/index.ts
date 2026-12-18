@@ -220,7 +220,7 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
         return res.status(400).json({ error: "IDは数字で指定してください"});
     }
 
-    const found = await prisma.task.findFirst({ where: { id: id }});
+    const found = await prisma.task.findFirst({ where: { id: id, userId: req.userId }});
 
     if (!found) {
         return res.status(404).json({ error: "タスクが見つかりません"});
@@ -279,7 +279,7 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
             return res.status(400).json({ error: "IDは数字で指定してください"});
 
         }
-        const found = await prisma.task.findFirst({ where: { id: id }});
+        const found = await prisma.task.findFirst({ where: { id: id, userId: req.userId }});
         if (!found) {
             return res.status(404).json({ error: "タスクが見つかりません"});
         }

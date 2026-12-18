@@ -15,7 +15,8 @@ export default function App() {
   async function loadTasks(searchQ: string, searchDone: string) {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone);
+      const res = await fetch("http://localhost:3000/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone, {credentials: "include"});
+      
       const data = await res.json();
 
       if (!res.ok) {
@@ -49,6 +50,7 @@ export default function App() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           title: title,
           detail: detaile,
@@ -72,6 +74,7 @@ export default function App() {
   try{
     const res = await fetch("http://localhost:3000/api/tasks/" + id + " /done", {
       method: "PATCH",
+      credentials: "include",
     });
 
     const data = await res.json();
@@ -102,6 +105,7 @@ export default function App() {
   try{
     const res = await fetch("http://localhost:3000/api/tasks/"+ id, {
       method: "DELETE",
+      credentials: "include",
     });
     if (!res.ok) {
       const data = await res.json();
