@@ -3,19 +3,31 @@ import type { Task } from "./features/task/taskType";
 import { TaskList } from "./features/task/components/TaskList";
 import { TaskForm } from "./features/task/components/TaskForm";
 import { TaskSearchForm} from "./features/task/components/TaskSearchForm";
+import { LoginForm } from "./features/auth/components/LoginForm";
+import { RegisterForm } from "./features/auth/components/RegisterForm";
+import { apiFetch } from "./api";
 
+type User = {
+  id: number;
+  name: string;
+  email: string;
+};
 
 export default function App() {
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [error, setError] = useState("");
- 
   const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [mode, setMode] =  useState("login");
+
+
 
   async function loadTasks(searchQ: string, searchDone: string) {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone, {credentials: "include"});
+      const res = await apiFetch("/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone);
       
       const data = await res.json();
 
@@ -34,9 +46,38 @@ export default function App() {
   }
 
   useEffect(() => {
-    loadTasks("","");
-  },[]);
 
+   async function checkLogin() {
+    try {
+      const res = await apiFetch("/api/auth/me");
+
+
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data.user);
+        loadTasks("", "");
+      }
+      setChecking(false);
+    } catch {
+      setError("サーバーに繋がりませんでした");
+      setChecking(false);
+    }
+   }
+
+  checkLogin();
+},[]);
+
+function handleLogin(loggedInUser: User) {
+  setUser(loggedInUser);
+  setError("");
+  loadTasks("","");
+}
+
+async function handleLogout() {
+  await apiFetch("/api/auth/logout", "POST");
+  setUser(null);
+  setTasks([]);
+}
  
 
   async function handleAdd(
@@ -45,18 +86,14 @@ export default function App() {
     dueDate: string | null
   ) {
     try {
-      const res = await fetch("http://localhost:3000/api/tasks", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          title: title,
-          detail: detaile,
-          dueDate: dueDate,
-        }),
+      const res = await apiFetch("/api/tasks", "POST",{
+        title: title,
+        detail: detaile,
+        dueDate: dueDate,
+
       });
+
+
       const data = await res.json();
       if (!res.ok) {
         setError(data.error);
@@ -72,10 +109,7 @@ export default function App() {
 
  async function handleDone(id: number) {
   try{
-    const res = await fetch("http://localhost:3000/api/tasks/" + id + " /done", {
-      method: "PATCH",
-      credentials: "include",
-    });
+    const res = await apiFetch("/api/tasks/" + id + "/done", "PATCH");
 
     const data = await res.json();
     if (!res.ok) {
@@ -103,10 +137,8 @@ export default function App() {
 
  async function handleDelete(id: number) {
   try{
-    const res = await fetch("http://localhost:3000/api/tasks/"+ id, {
-      method: "DELETE",
-      credentials: "include",
-    });
+    const res = await apiFetch("/api/tasks/" + id, "DELETE");
+    
     if (!res.ok) {
       const data = await res.json();
       setError(data.error);
@@ -124,11 +156,41 @@ export default function App() {
   }
  }
 
+if (checking) {
+  return <p>確認中...</p>;
+}
 
+if (user === null) {
+  if (mode === "login") {
+return (
+  <div>
+    <LoginForm onLogin={handleLogin} />
+    <p>アカウントをお持ちではない方は
+      <button onClick={() => setMode("register")}>新規登録</button>
+    </p>
+  </div>
+);
+  }
+  
+return (
+  <div>
+    <RegisterForm onLogin={handleLogin} />
+    <p>すでにアカウントをお持ちの方は
+      <button onClick={() => setMode("login")}>ログインへ</button>
+    </p>
+  </div>
+);
+
+}
 
   return (
     <div>
       <h1>タスク一覧</h1>
+
+      <p>
+        {user.name} さんでログイン中
+        <button onClick={handleLogout}>ログアウト</button>
+      </p>
       {error !== "" && <p style={{ color: "red" }}>{error}</p>}
       
 

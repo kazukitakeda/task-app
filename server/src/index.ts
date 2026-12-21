@@ -131,8 +131,30 @@ app.post("/api/auth/login", async (req, res) => {
     return res.json({
         user: { id: user.id, name: user.name, email: user.email },
     });
+
+
 });
 
+
+app.post("/api/auth/logout", (req, res) => {
+    res.clearCookie(TOKEN_NAME, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+    });
+    return res.json({ ok: true });
+});
+
+app.get("/api/auth/me", requireAuth, async (req: AuthedRequest, res) => {
+    const user = await prisma.user.findUnique({
+        where: { id: req.userId },
+        select: { id: true, name: true, email: true },
+    });
+    if (!user) {
+        return res.status(401).json({ error: "ユーザーが見つかりません" });
+    }
+    return res.json({ user });
+});
 
 
 
