@@ -4,11 +4,14 @@ export function TaskItem({
     task,
     handleDone,
     handleDelete,
+    onSelect,
 
 }:{
     task: Task;
     handleDone: (id: number) => void;
     handleDelete: (id: number) => void;
+    onSelect: (task: Task) => void;
+
 
 }) {
     return (
@@ -21,8 +24,18 @@ export function TaskItem({
               <span
               style={{textDecoration: task.done ? "line-through" : "none"}}>
 
+            <button
+            onClick={() => onSelect(task)}
+            style={{
+                background: "none",
+                border: "none",
+                color: "blue",
+                textDecoration: "underline",
+                cursor: "pointer",
+            }}
+            >
 
-              {task.title}</span>
+              {task.title}</button></span>
               
               <span>({task.done ? "完了" : "未完了"})</span>
               {task.dueDate !== null && <span>期限:{task.dueDate}</span>}

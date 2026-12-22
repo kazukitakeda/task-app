@@ -6,6 +6,7 @@ import { TaskSearchForm} from "./features/task/components/TaskSearchForm";
 import { LoginForm } from "./features/auth/components/LoginForm";
 import { RegisterForm } from "./features/auth/components/RegisterForm";
 import { apiFetch } from "./api";
+import { TaskDetail } from "./features/task/components/TaskDetail";
 
 type User = {
   id: number;
@@ -21,6 +22,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
   const [mode, setMode] =  useState("login");
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
 
 
@@ -165,8 +167,18 @@ if (user === null) {
 return (
   <div>
     <LoginForm onLogin={handleLogin} />
-    <p>アカウントをお持ちではない方は
-      <button onClick={() => setMode("register")}>新規登録</button>
+    <p>
+      <button onClick={() => setMode("register")}
+        
+        style={{
+          background: "none",
+          border: "none",
+          color: "blue",
+          textDecoration: "underline",
+          cursor: "pointer",
+        }}
+        
+        >アカウントを作る</button>
     </p>
   </div>
 );
@@ -176,12 +188,35 @@ return (
   <div>
     <RegisterForm onLogin={handleLogin} />
     <p>すでにアカウントをお持ちの方は
-      <button onClick={() => setMode("login")}>ログインへ</button>
+      <button onClick={() => setMode("login")}
+        style={{
+          background: "none",
+          border: "none",
+          color: "blue",
+          textDecoration: "underline",
+          cursor: "pointer",
+        }}
+
+        >ログイン</button>
     </p>
   </div>
 );
 
 }
+
+if (selectedTask !== null) {
+  return (
+    <TaskDetail
+    task={selectedTask}
+    onSaved={() => {
+      setSelectedTask(null)
+      loadTasks("","")
+    }}
+    onBack={() => setSelectedTask(null)}
+    />
+  );
+}
+
 
   return (
     <div>
@@ -213,6 +248,7 @@ return (
         tasks={tasks}
         handleDone={handleDone}
         handleDelete={handleDelete}
+        onSelect={(task) => setSelectedTask(task)}
         />
       )
       }

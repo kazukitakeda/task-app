@@ -10,6 +10,7 @@ export function RegisterForm({ onLogin }: Props){
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loding, setLoding] = useState(false);
 
     async function handleRegister() {
         if (name.trim() === ""){
@@ -25,6 +26,8 @@ export function RegisterForm({ onLogin }: Props){
             return;
         }
 
+        setLoding(true);
+
         try {
             const res = await apiFetch("/api/auth/register", "POST", {
                 name: name,
@@ -36,49 +39,56 @@ export function RegisterForm({ onLogin }: Props){
 
             if (!res.ok) {
                 setError(data.error || "新規登録に失敗しました");
+                setLoding(false);
                 return;
             }
             setError("");
             setPassword("");
+            setLoding(false);
             onLogin(data.user);
 
         }catch {
             setError("サーバーに繋がりませんでした");
+            setLoding(false);
         }
 
     }
 
     return (
         <div>
-            <h1>新規登録</h1>
+            <h1>アカウントを作る</h1>
             {error !=="" && <p style={{ color: "red" }}>{error}</p>}
             <div>
-                名前：
+                
                 <input
                 type="text"
+                placeholder="名前を入力してください"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 />
             </div>
             <div>
-                メールアドレス：
+                
                 <input
                 type="email"
+                placeholder="メールアドレスを入力してください"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 />
 
             </div>
             <div>
-                パスワード(8文字以上)
+                
                 <input
                 type="password"
+                placeholder="パスワードを入力してください"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 />
 
             </div>
             <button onClick={handleRegister}>登録する</button>
+            {loding && <p>確認中です...</p>}
         </div>
     );
 }

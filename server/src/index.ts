@@ -189,6 +189,8 @@ return res.json({ tasks: tasks });
 
 });
 
+
+
 app.post("/api/tasks", requireAuth, async (req: AuthedRequest, res) =>{
     const title = String(req.body.title || "").trim();
     if (title === ""){
@@ -203,6 +205,9 @@ app.post("/api/tasks", requireAuth, async (req: AuthedRequest, res) =>{
         return res.status(400).json({ error: "詳細は1000字以内で入力して下さい"});
     }
     const dueDate = req.body.dueDate ? new Date(String(req.body.dueDate)) : null;
+
+    try {
+
     const task = await prisma.task.create({
         data:{
             title: title,
@@ -212,18 +217,22 @@ app.post("/api/tasks", requireAuth, async (req: AuthedRequest, res) =>{
         },
     });
     return res.status(201).json({ task: task });
+}catch {
+    return res.status(400).json ({error: "期限は日付の形式で入力して下さい（例：2026-12-22）"})
+}
 });
 
 
 
 app.get("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) =>{
     const id = Number(req.params.id);
+    
 
     if (!Number.isInteger(id)) {
         return res.status(400).json({ error: "IDは数字で指定してください"});
     }
 
-    const task = await prisma.task.findFirst({ where: { id: id}});
+    const task = await prisma.task.findFirst({ where: { id: id, userId: req.userId}});
 
     if (!task) {
         return res.status(404).json({ error: "タスクが見つかりません"});
@@ -271,6 +280,7 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
             dueDate: dueDate
         },
     });
+    return res.json({task: task})
 });   
 
     app.patch("/api/tasks/:id/done", requireAuth, async (req:AuthedRequest, res) => {
