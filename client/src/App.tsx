@@ -1,11 +1,11 @@
 import { useState, useEffect} from "react";
-import type { Task } from "./features/task/taskType";
+import type { Task } from "./features/task/taskTypes";
 import { TaskList } from "./features/task/components/TaskList";
 import { TaskForm } from "./features/task/components/TaskForm";
 import { TaskSearchForm} from "./features/task/components/TaskSearchForm";
 import { LoginForm } from "./features/auth/components/LoginForm";
 import { RegisterForm } from "./features/auth/components/RegisterForm";
-import { apiFetch } from "./api";
+import { apiFetch } from "./api/api";
 import { TaskDetail } from "./features/task/components/TaskDetail";
 
 type User = {

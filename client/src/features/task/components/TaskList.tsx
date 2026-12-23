@@ -1,4 +1,4 @@
-import type { Task } from "../taskType";
+import type { Task } from "../taskTypes";
 import { TaskItem } from "./TaskItem";
 
 export function TaskList({

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiFetch } from "../../../api";
+import { apiFetch } from "../../../api/api";
 
 type Props = {
     onLogin: (user: { id: number; name: string; email: string }) => void;

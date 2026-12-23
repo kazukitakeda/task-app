@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { apiFetch } from "../../../api";
+import { apiFetch } from "../../../api/api";
+import { TaskEditForm } from "./TaskEditForm"
 
 type Task = {
     id: number;
@@ -16,66 +17,64 @@ type Props = {
 };
 
 export function TaskDetail({ task, onSaved, onBack }: Props) {
-    let initialDetail = "";
-    if (task.detail !== null) {
-        initialDetail = task.detail;
-    }
-    let initialDueDate = "";
-    if (task.dueDate !== null) {
-        initialDueDate = task.dueDate. slice(0,10);
-    } 
-
-    const [detail, setDetail] = useState(initialDetail);
     const [error, setError] = useState("");
+    const [editing, setEditing] = useState(false);
 
-    async function handleSave() {
-        
+
+
+    async function handleDeleteTask() {
         try {
-            const res = await apiFetch("/api/tasks/" + task.id, "PUT", {
-                title: task.title,
-                detail: detail,
-                dueDate: task.dueDate,
-            });
-
-            const data = await res.json();
+            const res = await apiFetch("/api/tasks/" + task.id, "DELETE");
 
             if (!res.ok) {
-                setError(data.error);
+                setError("タスクの削除に失敗しました");
                 return;
             }
-
-            setError("");
-            onSaved(data.task);
+            onSaved(task);
         } catch {
             setError("サーバーに繋がりませんでした");
         }
     }
 
-    return (
-        <div>
-            <h1>タスク詳細</h1>
-            {error !== "" && <p style={{ color: "red" }}>{error}</p>}
+    if (editing) {
+        return (
+            <TaskEditForm
+            task= {task}
+            onSaved={(updated) => {
+                setEditing(false);
+                onSaved(updated);
+            }}
+            onCancel={() => setEditing(false)}
+            />
+        );
+    }
 
-            
-                
+
+
+    return (
+      <div>
+        <button onClick={onBack}>一覧に戻る</button>
+        {error !== "" && <p style={{ color: "red"}}>{error}</p>}
+
+        <ul>
+            <li>
+                {task.title}
+            </li>
+        </ul>
+            <p>
+                状態： {task.done ? "完了" : "未完了"} / 期限：{" "}
+                {task.dueDate !== null ? task.dueDate : "なし"}
+            </p>
 
             <div>
-                <textarea
-                placeholder="詳細を入力"
-                value={detail}
-                onChange={(e) => setDetail(e.target.value)}
-                />
-                </div>
+                <p>
+                    {task.detail !== null && task.detail !== "" ? task.detail : "詳細はありません"}
+                </p>
+            </div>
 
-                
+            <button onClick={() => setEditing(true)}>編集する</button>
+            <button onClick={handleDeleteTask}>削除する</button>
 
-
-                    <button onClick={handleSave}>保存</button> 
-                    <button onClick={onBack}>一覧に戻る</button>
-
-
-
-        </div>
+      </div>
     );
 }
-
