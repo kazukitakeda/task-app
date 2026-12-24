@@ -3,12 +3,10 @@ import type { Task } from "./features/task/taskTypes";
 import { TaskList } from "./features/task/components/TaskList";
 import { TaskForm } from "./features/task/components/TaskForm";
 import { TaskSearchForm} from "./features/task/components/TaskSearchForm";
-import { LoginForm } from "./features/auth/components/LoginForm";
-import { RegisterForm } from "./features/auth/components/RegisterForm";
-import { apiFetch } from "./api/api";
 import { TaskDetail } from "./features/task/components/TaskDetail";
-import { createTask, deleteTask, toggleTaskDone } from "./features/task/taskApi";
-
+import { createTask, deleteTask, toggleTaskDone, fetchTasks } from "./features/task/taskApi";
+import { getMe, logout } from "./features/auth/authApi";
+import { AuthPage } from "./pages/AuthPage";
 
 type User = {
   id: number;
@@ -23,15 +21,14 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
-  const [mode, setMode] =  useState("login");
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
 
-
+//検索条件を添えて一覧取得
   async function loadTasks(searchQ: string, searchDone: string) {
     setLoading(true);
     try {
-      const res = await apiFetch("/api/tasks?q=" + encodeURIComponent(searchQ) + "&done=" + searchDone);
+      const res = await fetchTasks(searchQ, searchDone);
       
       const data = await res.json();
 
@@ -49,11 +46,14 @@ export default function App() {
     }
   }
 
+
+  //ログイン認証
+
   useEffect(() => {
 
    async function checkLogin() {
     try {
-      const res = await apiFetch("/api/auth/me");
+      const res = await getMe();
 
 
       if (res.ok) {
@@ -78,7 +78,7 @@ function handleLogin(loggedInUser: User) {
 }
 
 async function handleLogout() {
-  await apiFetch("/api/auth/logout", "POST");
+  await logout();
   setUser(null);
   setTasks([]);
 }
@@ -165,44 +165,9 @@ if (checking) {
 }
 
 if (user === null) {
-  if (mode === "login") {
-return (
-  <div>
-    <LoginForm onLogin={handleLogin} />
-    <p>
-      <button onClick={() => setMode("register")}
-        
-        style={{
-          background: "none",
-          border: "none",
-          color: "blue",
-          textDecoration: "underline",
-          cursor: "pointer",
-        }}
-        
-        >アカウントを作る</button>
-    </p>
-  </div>
-);
-  }
-  
-return (
-  <div>
-    <RegisterForm onLogin={handleLogin} />
-    <p>すでにアカウントをお持ちの方は
-      <button onClick={() => setMode("login")}
-        style={{
-          background: "none",
-          border: "none",
-          color: "blue",
-          textDecoration: "underline",
-          cursor: "pointer",
-        }}
 
-        >ログイン</button>
-    </p>
-  </div>
-);
+    return <AuthPage onLogin={handleLogin} />;
+
 
 }
 

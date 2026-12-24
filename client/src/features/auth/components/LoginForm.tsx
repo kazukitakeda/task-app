@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiFetch } from "../../../api/api";
+import { login } from "../authApi";
 
 type Props = {
     onLogin: (user: { id: number; name: string; email: string }) => void;
@@ -16,7 +16,7 @@ export function LoginForm({ onLogin }: Props) {
 
         try{
 
-        const res = await apiFetch("/api/auth/login", "POST", {
+        const res = await login({
             email: email,
             password: password,
         });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiFetch } from "../../../api/api";
+import { register } from "../authApi";
 
 type Props = {
     onLogin: (user: { id: number; name: string; email: string }) => void;
@@ -29,7 +29,7 @@ export function RegisterForm({ onLogin }: Props){
         setLoding(true);
 
         try {
-            const res = await apiFetch("/api/auth/register", "POST", {
+            const res = await register({
                 name: name,
                 email: email,
                 password: password,
