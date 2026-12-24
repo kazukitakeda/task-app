@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { apiFetch } from "../../../api/api";
+import { updateTask } from "../taskApi";
+import { validateTaskTitle } from "../taskValidation";
+
 
 type Task = {
     id: number;
@@ -31,13 +33,14 @@ export function TaskEditForm({task, onSaved,onCancel}: Props) {
     const [error, setError] = useState("")
 
     async function handleSave() {
-        if (title.trim() === "") {
-            setError("タイトルを入力してください");
+        const errorMessage = validateTaskTitle(title);
+        if (errorMessage !== "") {
+            setError(errorMessage);
             return;
         }
 
         try {
-            const res = await apiFetch("/api/tasks/" + task.id, "PUT", {
+            const res = await updateTask(task.id, {
                 title: title,
                 detail: detail,
                 dueDate: dueDate,

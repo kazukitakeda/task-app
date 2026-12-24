@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateTaskTitle } from "../taskValidation";
 
 export function TaskForm({
     onAdd,
@@ -12,8 +13,9 @@ export function TaskForm({
     const [error, setError] = useState("");
 
     function handleAdd() {
-        if (title.trim() === "") {
-            setError("タイトルを入力してください");
+        const errorMessage = validateTaskTitle(title);
+        if (errorMessage !== "") {
+            setError(errorMessage);
             return;
         }
     
