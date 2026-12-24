@@ -7,7 +7,8 @@ import { LoginForm } from "./features/auth/components/LoginForm";
 import { RegisterForm } from "./features/auth/components/RegisterForm";
 import { apiFetch } from "./api/api";
 import { TaskDetail } from "./features/task/components/TaskDetail";
-import { createTask } from "./features/task/taskApi";
+import { createTask, deleteTask, toggleTaskDone } from "./features/task/taskApi";
+
 
 type User = {
   id: number;
@@ -112,7 +113,7 @@ async function handleLogout() {
 
  async function handleDone(id: number) {
   try{
-    const res = await apiFetch("/api/tasks/" + id + "/done", "PATCH");
+    const res = await toggleTaskDone(id);
 
     const data = await res.json();
     if (!res.ok) {
@@ -140,7 +141,7 @@ async function handleLogout() {
 
  async function handleDelete(id: number) {
   try{
-    const res = await apiFetch("/api/tasks/" + id, "DELETE");
+    const res = await deleteTask(id);
     
     if (!res.ok) {
       const data = await res.json();
