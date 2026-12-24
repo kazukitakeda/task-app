@@ -14,6 +14,7 @@ type AuthedRequest = Request & { userId?: number};
 const TOKEN_NAME = "task_app_token";
 const SECRET = process.env.JWT_SECRET || "dev-secret-me"
 
+
 //合言葉を読みユーザーidを返しておかしければ０返し
 
 function readUserIdFromToken(token: string): number {
@@ -38,6 +39,7 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
     next();
 }
 
+//画面からの通信とcookieの受け渡しを許可
 app.use(
     cors({
         origin: "http://localhost:5173",
@@ -67,7 +69,7 @@ app.post("/api/auth/register", async (req, res) => {
         return res.status(400).json({ error: "パスワードは8文字以上で入力してください"});
     }
     if (Buffer.byteLength(password, "utf8") >72) {
-        return res.json(400).json({ error: " パスワードは半角72文字、日本語は24字以内で入力してください"});
+        return res.status(400).json({ error: " パスワードは半角72文字、日本語は24字以内で入力してください"});
     }
     if (name.trim().length > 50) {
         return res.status(400).json({ error: "名前は50字以内で入力してください"});
