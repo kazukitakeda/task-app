@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { login } from "../authApi";
+import type { User } from "../../../types/userTypes";
 
 type Props = {
-    onLogin: (user: { id: number; name: string; email: string }) => void;
+    onLogin: (user: User) => void;
 };
 
 export function LoginForm({ onLogin }: Props) {

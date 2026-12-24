@@ -7,12 +7,8 @@ import { TaskDetail } from "./features/task/components/TaskDetail";
 import { createTask, deleteTask, toggleTaskDone, fetchTasks } from "./features/task/taskApi";
 import { getMe, logout } from "./features/auth/authApi";
 import { AuthPage } from "./pages/AuthPage";
+import type { User } from "./types/userTypes";
 
-type User = {
-  id: number;
-  name: string;
-  email: string;
-};
 
 export default function App() {
 

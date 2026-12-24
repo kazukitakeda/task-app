@@ -2,9 +2,10 @@ import { useState } from "react";
 import { RegisterForm } from "../features/auth/components/RegisterForm";
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { Button } from "../components/Button";
+import type { User } from "../types/userTypes";
 
 type Props = {
-    onLogin: (user: { id: number; name: string; email: string}) => void;
+    onLogin: (user: User) => void;
 };
 
 export function AuthPage({ onLogin }: Props) {
