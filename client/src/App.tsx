@@ -7,6 +7,7 @@ import { LoginForm } from "./features/auth/components/LoginForm";
 import { RegisterForm } from "./features/auth/components/RegisterForm";
 import { apiFetch } from "./api/api";
 import { TaskDetail } from "./features/task/components/TaskDetail";
+import { createTask } from "./features/task/taskApi";
 
 type User = {
   id: number;
@@ -88,7 +89,7 @@ async function handleLogout() {
     dueDate: string | null
   ) {
     try {
-      const res = await apiFetch("/api/tasks", "POST",{
+      const res = await createTask({
         title: title,
         detail: detaile,
         dueDate: dueDate,

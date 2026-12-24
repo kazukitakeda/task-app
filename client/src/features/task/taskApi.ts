@@ -9,8 +9,8 @@ export function updateTask(
 
 export function createTask(body: {
     title: string;
-    detail: string;
-    dueDate: string;
+    detail: string | null;
+    dueDate: string | null;
 }) {
     return apiFetch("/api/tasks", "POST", body);
 }
