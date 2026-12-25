@@ -37,9 +37,10 @@ export function TaskItem({
 
               {task.title}</button></span>
               
-              <span>({task.done ? "完了" : "未完了"})</span>
-              {task.dueDate !== null && <span>期限:{task.dueDate.slice(0,10)}</span>}
+              
+              
               <button onClick={() => handleDelete(task.id)}>削除</button>
+              {task.dueDate !== null && <span className="task-due">期限:{task.dueDate.slice(0,10)}</span>}
 
 
             </li>

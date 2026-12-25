@@ -47,8 +47,8 @@ export function TaskForm({
 
         </div>
          <div>
-          <input
-          type="text"
+          <textarea
+          
           placeholder="詳細入力（任意）"
           value={detail}
           onChange= {(e) => setDetail(e.target.value)}

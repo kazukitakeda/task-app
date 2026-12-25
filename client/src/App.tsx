@@ -188,9 +188,9 @@ if (selectedTask !== null) {
 
   return (
     <div>
-      <h1>タスク一覧</h1>
+      <h1>タスク管理</h1>
 
-      <p>
+      <p className="user-bar">
         {user.name} さんでログイン中
         <button onClick={handleLogout}>ログアウト</button>
       </p>
@@ -199,7 +199,7 @@ if (selectedTask !== null) {
 
      <TaskSearchForm onSearch= {loadTasks} />
 
-    <TaskForm onAdd={handleAdd}/>
+    
 
 
     
@@ -220,6 +220,7 @@ if (selectedTask !== null) {
         />
       )
       }
+       <TaskForm onAdd={handleAdd}/>
 
 
         </div>

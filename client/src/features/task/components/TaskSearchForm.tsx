@@ -18,7 +18,7 @@ export function TaskSearchForm({
     }
 
     return (
-         <div>
+         <div className= "search">
         
         <input
         type="text"

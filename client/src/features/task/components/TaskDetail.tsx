@@ -58,7 +58,9 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
 
 
     return (
-      <div>
+      <div style={{ paddingTop: "0px"}}>
+
+        <h1>タスク詳細画面</h1>
         <button onClick={onBack}>一覧に戻る</button>
         {error !== "" && <p style={{ color: "red"}}>{error}</p>}
 
