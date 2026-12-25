@@ -35,6 +35,9 @@ export function TaskForm({
       <div>
         
         <div>
+
+            
+
           <input
           type="text"
           placeholder="タイトル入力（必須）"
@@ -62,7 +65,8 @@ export function TaskForm({
             </div>
 
             <button onClick={handleAdd} >追加</button>
-            {error !== "" && <p>{error}</p>}
+           {error !=="" && <p style={{ color: "red" }}>{error}</p>}
+
 
         </div>
   

@@ -11,7 +11,7 @@ export function RegisterForm({ onLogin }: Props){
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
-    const [loding, setLoding] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     async function handleRegister() {
         if (name.trim() === ""){
@@ -27,7 +27,7 @@ export function RegisterForm({ onLogin }: Props){
             return;
         }
 
-        setLoding(true);
+        setLoading(true);
 
         try {
             const res = await register({
@@ -40,17 +40,17 @@ export function RegisterForm({ onLogin }: Props){
 
             if (!res.ok) {
                 setError(data.error || "新規登録に失敗しました");
-                setLoding(false);
+                setLoading(false);
                 return;
             }
             setError("");
             setPassword("");
-            setLoding(false);
+            setLoading(false);
             onLogin(data.user);
 
         }catch {
             setError("サーバーに繋がりませんでした");
-            setLoding(false);
+            setLoading(false);
         }
 
     }
@@ -63,7 +63,7 @@ export function RegisterForm({ onLogin }: Props){
                 
                 <input
                 type="text"
-                placeholder="名前を入力してください"
+                placeholder="お名前を入力してください"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 />
@@ -88,8 +88,8 @@ export function RegisterForm({ onLogin }: Props){
                 />
 
             </div>
-            <button onClick={handleRegister}>登録する</button>
-            {loding && <p>確認中です...</p>}
+            <button onClick={handleRegister} disabled= {loading}>登録する</button>
+            {loading && <p>確認中です...</p>}
         </div>
     );
 }

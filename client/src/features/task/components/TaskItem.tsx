@@ -30,7 +30,7 @@ export function TaskItem({
                 background: "none",
                 border: "none",
                 color: "blue",
-                textDecoration: "underline",
+                textDecoration: task.done ? "line-through" : "underline",
                 cursor: "pointer",
             }}
             >
@@ -38,8 +38,10 @@ export function TaskItem({
               {task.title}</button></span>
               
               <span>({task.done ? "完了" : "未完了"})</span>
-              {task.dueDate !== null && <span>期限:{task.dueDate}</span>}
+              {task.dueDate !== null && <span>期限:{task.dueDate.slice(0,10)}</span>}
               <button onClick={() => handleDelete(task.id)}>削除</button>
+
+
             </li>
     )
 }

@@ -23,6 +23,11 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
 
 
     async function handleDeleteTask() {
+
+        if (!window.confirm("このタスクを削除しますか?")) {
+            return;
+        }
+
         try {
             const res = await apiFetch("/api/tasks/" + task.id, "DELETE");
 
@@ -63,11 +68,11 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
         </ul>
             <p>
                 状態： {task.done ? "完了" : "未完了"} / 期限：{" "}
-                {task.dueDate !== null ? task.dueDate : "なし"}
+                {task.dueDate !== null ? task.dueDate.slice(0,10) : "なし"}
             </p>
 
             <div>
-                <p>
+                <p style={{ whiteSpace: "pre-wrap"}} >
                     {task.detail !== null && task.detail !== "" ? task.detail : "詳細はありません"}
                 </p>
             </div>

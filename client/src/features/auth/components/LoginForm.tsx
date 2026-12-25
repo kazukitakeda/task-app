@@ -10,10 +10,10 @@ export function LoginForm({ onLogin }: Props) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
-    const [loding, setLoding] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     async function handleLogin() {
-        setLoding(true);
+        setLoading(true);
 
         try{
 
@@ -25,17 +25,17 @@ export function LoginForm({ onLogin }: Props) {
         const data = await res.json();
         if (!res.ok) {
             setError(data.error || "ログインに失敗しました");
-            setLoding(false);
+            setLoading(false);
             return;
         }
         
         setError("");
         setPassword("");
-        setLoding(false);
+        setLoading(false);
         onLogin(data.user);
     }catch{
         setError("サーバーに繋がりませんでした");
-        setLoding(false);
+        setLoading(false);
     }
 }
 
@@ -62,8 +62,8 @@ export function LoginForm({ onLogin }: Props) {
             onChange={(e) => setPassword(e.target.value)}
             />
         </div>
-        <button onClick={handleLogin}>ログイン</button>
-        {loding && <p>確認中...</p>}
+        <button onClick={handleLogin} disabled={loading}>ログイン</button>
+        {loading && <p>確認中...</p>}
         </div>
     );
 }

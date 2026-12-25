@@ -136,6 +136,11 @@ async function handleLogout() {
  }
 
  async function handleDelete(id: number) {
+
+  if (!window.confirm("このタスクを削除しますか?")) {
+    return;
+  }
+
   try{
     const res = await deleteTask(id);
     

@@ -85,10 +85,14 @@ app.post("/api/auth/register", async (req, res) => {
     }
 
     const hashed = await bcrypt.hash(password, 10);
+
+    //パスワードはハッシュ化して返さない
     const user = await prisma.user.create({
         data: { name: name.trim(), email: email.trim(), password: hashed },
         select: { id: true, name: true, email: true},
     });
+
+    //ユーザーidを入れたJWTを7日間作る
     const token = jwt.sign({ userId: user.id }, SECRET, { expiresIn: "7d"});
     res.cookie(TOKEN_NAME, token, {
         httpOnly: true,
@@ -137,7 +141,7 @@ app.post("/api/auth/login", async (req, res) => {
 
 });
 
-
+//ログアウト　cookie削除
 app.post("/api/auth/logout", (req, res) => {
     res.clearCookie(TOKEN_NAME, {
         httpOnly: true,
@@ -146,6 +150,8 @@ app.post("/api/auth/logout", (req, res) => {
     });
     return res.json({ ok: true });
 });
+
+//今ログイン中のユーザーの情報を返す
 
 app.get("/api/auth/me", requireAuth, async (req: AuthedRequest, res) => {
     const user = await prisma.user.findUnique({
@@ -159,11 +165,9 @@ app.get("/api/auth/me", requireAuth, async (req: AuthedRequest, res) => {
 });
 
 
-
+//ログイン中の人のタスク一覧取得。検索文字と完了状態で絞り込む
 
 app.get("/api/tasks", requireAuth, async (req: AuthedRequest, res) => {
-
-
 
 const q = String(req.query.q || "").trim();
 const done = String(req.query.done || "").trim();
@@ -192,7 +196,7 @@ return res.json({ tasks: tasks });
 });
 
 
-
+//タスクの新規登録
 app.post("/api/tasks", requireAuth, async (req: AuthedRequest, res) =>{
     const title = String(req.body.title || "").trim();
     if (title === ""){
@@ -225,7 +229,7 @@ app.post("/api/tasks", requireAuth, async (req: AuthedRequest, res) =>{
 });
 
 
-
+//指定したidのタスクを一件取得（自分のタスクのみ）
 app.get("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) =>{
     const id = Number(req.params.id);
     
@@ -245,7 +249,7 @@ app.get("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) =>{
 });
 
 
-
+//指定したidのタスクを編集、更新する
 app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
 
@@ -285,6 +289,8 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
     return res.json({task: task})
 });   
 
+
+//指定したidのタスクの完了状態を切り替え
     app.patch("/api/tasks/:id/done", requireAuth, async (req:AuthedRequest, res) => {
         const id = Number(req.params.id);
 
@@ -306,6 +312,8 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
 
     });
 
+
+    //タスクの削除
     app.delete("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
         const id = Number(req.params.id);
 
