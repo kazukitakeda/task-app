@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiFetch } from "../../../api/api";
 import { TaskEditForm } from "./TaskEditForm"
+import { CommentSection } from "../../comment/components/CommentSection";
 
 type Task = {
     id: number;
@@ -79,6 +80,8 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
 
             <button onClick={() => setEditing(true)}>編集する</button>
             <button onClick={handleDeleteTask}>削除する</button>
+
+            <CommentSection taskId={task.id} />
 
       </div>
     );

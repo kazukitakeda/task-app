@@ -332,6 +332,69 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
     });
 
 
+    //コメント
+
+    app.get("/api/tasks/:taskId/comments", requireAuth, async (req: AuthedRequest, res) => {
+        const taskId = Number(req.params.taskId);
+        if (!Number.isInteger(taskId)) {
+            return res.status(400).json({ error: "IDは数字で指定してださい"});
+
+        }
+
+        const task = await prisma.task.findFirst({
+            where: { id: taskId, userId: req.userId },
+
+        });
+        if (!task) {
+            return res.status(404).json({ error: "タスクが見つかりません" });
+        }
+        const comments = await prisma.comment.findMany({
+            where: { taskId: taskId },
+            orderBy: [{createdAt: "asc" }],
+        });
+        return res.json({ comments: comments });
+    });
+
+    app.post("/api/tasks/:taskId/comments", requireAuth, async (req: AuthedRequest, res) => {
+        const taskId = Number(req.params.taskId);
+        if(!Number.isInteger(taskId)) {
+            return res.status(400).json({ error: "IDは数字で指定してください"});
+        }
+        const body = String(req.body.body || "" ).trim();
+        if (body === "") {
+            return res.status(400).json({ error: "コメントを入力してください"});
+        }
+        if (body.length > 500) {
+            return res.status(400).json({ error: "コメントは500字以内で入力してください"});
+        }
+        const task = await prisma.task.findFirst({
+            where: { id: taskId, userId: req.userId },
+        });
+        if (!task) {
+            return res.status(404).json({ error: "タスクが見つかりません"});
+        }
+        const comment = await prisma.comment.create({
+            data: { body: body, taskId: taskId },
+        });
+        return res.status(201).json({ comment: comment });
+    });
+
+    app.delete("/api/comments/:id", requireAuth, async (req: AuthedRequest, res) => {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({ error: "IDは数字で指定してください"});
+        }
+        const found = await prisma.comment.findFirst({
+            where: { id: id, task: { userId: req.userId} },
+        });
+        if (!found) {
+            return res.status(404).json({ error: "コメントが見つかりません"});
+        }
+        await prisma.comment.delete({ where: { id: id} });
+        return res.status(204).end();
+    })
+
+
 
 app.listen(3000, () => {
     console.log('Server起動 http://localhost:3000');
