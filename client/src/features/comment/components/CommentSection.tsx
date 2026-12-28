@@ -90,18 +90,7 @@ export function CommentSection({ taskId }: Props) {
                 {loading ? "送信中..." : "コメントする"}
             </button>
 
-            {comments.length === 0 ? (
-                <p>コメントはまだありません</p>
-            ):(
-                <ul>
-                    {comments.map((comment) => (
-                        <li key={comment.id}>
-                            <span style={{ whiteSpace: "pre-wrap"}}>{comment.body}</span>
-                            <button onClick={() => handleDelete(comment.id)}>削除</button>
-                        </li>
-                    ))}
-                </ul>
-            )}
+           
 
             </div>
     );
