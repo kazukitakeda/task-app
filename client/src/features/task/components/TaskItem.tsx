@@ -3,7 +3,6 @@ import type { Task } from "../taskTypes"
 export function TaskItem({
     task,
     handleDone,
-    handleDelete,
     onSelect,
 
 }:{
@@ -39,7 +38,7 @@ export function TaskItem({
               
               
               
-              <button onClick={() => handleDelete(task.id)}>削除</button>
+             
               {task.dueDate !== null && <span className="task-due">期限:{task.dueDate.slice(0,10)}</span>}
 
 

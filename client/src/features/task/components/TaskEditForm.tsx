@@ -85,7 +85,7 @@ export function TaskEditForm({task, onSaved,onCancel}: Props) {
 
 
         <div>
-            期限：
+        
             <input
             type="date"
             value={dueDate}

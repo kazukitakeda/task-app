@@ -82,3 +82,15 @@ li {
   top: 6px;
   right: 10px;
 }
+
+.btn-outline {
+  background: #e5e7eb;
+  color: #0b24b8;
+  border:1px solid #0b24b8;
+}
+
+.btn-danger {
+  background: #e5e7eb;
+  color: #c62828;
+  border:1px solid #c62828;
+}

@@ -57,8 +57,7 @@ export function TaskForm({
 
           <div>
             <input
-            type="text"
-            placeholder="期限(任意・日付)"
+            type="date"
             value={dueDate}
             onChange= {(e) => setDueDate(e.target.value)}
             /> 

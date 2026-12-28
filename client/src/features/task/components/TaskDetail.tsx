@@ -61,7 +61,7 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
       <div style={{ paddingTop: "0px"}}>
 
         <h1>タスク詳細画面</h1>
-        <button onClick={onBack}>一覧に戻る</button>
+        <button className="btn-outline" onClick={onBack}>一覧に戻る</button>
         {error !== "" && <p style={{ color: "red"}}>{error}</p>}
 
         <ul>
@@ -81,7 +81,7 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
             </div>
 
             <button onClick={() => setEditing(true)}>編集する</button>
-            <button onClick={handleDeleteTask}>削除する</button>
+            <button className="btn-danger" onClick={handleDeleteTask}>削除する</button>
 
             <CommentSection taskId={task.id} />
 
