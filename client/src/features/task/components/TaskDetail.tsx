@@ -15,6 +15,7 @@ type Props = {
     task: Task;
     onSaved: (updated: Task) => void;
     onBack: () => void;
+    
 };
 
 export function TaskDetail({ task, onSaved, onBack }: Props) {
@@ -36,7 +37,8 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
                 setError("タスクの削除に失敗しました");
                 return;
             }
-            onSaved(task);
+            onBack();
+
         } catch {
             setError("サーバーに繋がりませんでした");
         }
@@ -50,7 +52,10 @@ export function TaskDetail({ task, onSaved, onBack }: Props) {
                 setEditing(false);
                 onSaved(updated);
             }}
+
+
             onCancel={() => setEditing(false)}
+            
             />
         );
     }

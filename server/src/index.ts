@@ -350,7 +350,7 @@ app.put("/api/tasks/:id", requireAuth, async (req: AuthedRequest, res) => {
         }
         const comments = await prisma.comment.findMany({
             where: { taskId: taskId },
-            orderBy: [{createdAt: "asc" }],
+            orderBy: [{createdAt: "desc" }],
         });
         return res.json({ comments: comments });
     });

@@ -176,11 +176,13 @@ if (selectedTask !== null) {
   return (
     <TaskDetail
     task={selectedTask}
-    onSaved={() => {
-      setSelectedTask(null)
+    onSaved={(updated) => {
+      setSelectedTask(updated)
       loadTasks("","")
     }}
-    onBack={() => setSelectedTask(null)}
+    onBack={() => {setSelectedTask(null)
+    loadTasks("","")
+  }}
     />
   );
 }
