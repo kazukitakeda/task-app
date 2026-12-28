@@ -10,6 +10,7 @@ export function CommentSection({ taskId }: Props) {
     const [comments, setComments] = useState<Comment[]>([]);
     const [body, setBody] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     async function loadComments() {
         const res = await fetchComments(taskId);
@@ -31,9 +32,16 @@ export function CommentSection({ taskId }: Props) {
             return;
         }
 
+        if (trimmed.length > 500) {
+            setError("コメントは500字以内で入力してください");
+            return;
+        }
+
         setError("");
+        setLoading(true)
         const res = await createComment(taskId, trimmed);
         const data = await res.json();
+        setLoading(false);
         if (!res.ok) {
              setError(data.error || "コメントの追加に失敗しました")
              return;
@@ -56,14 +64,31 @@ export function CommentSection({ taskId }: Props) {
 
     return (
         <div>
-            <h3>コメント</h3>
-            {error !== "" && <p>{error}</p>}
+            <h3>コメント({comments.length}件)</h3>
+
+            {comments.length === 0 ? (
+            <p>まだコメントはありません</p>    
+        ): (
+            <ul>
+                {comments.map((comments) => (
+                    <li key={comments.id}>
+                        <span style={{ whiteSpace:"pre-wrap"}}>{comments.body}</span>
+                        <button onClick={() => handleDelete(comments.id)}>削除</button>
+                    </li>
+                ))}
+            </ul>
+        )
+            }
+
+            {error !== "" && <p style={{ color: "red"}}>{error}</p>}
             <textarea
             placeholder="コメントを入力"
             value={body}
             onChange={(e) => setBody(e.target.value)}/>
 
-            <button onClick={handleAdd}>コメントを追加</button>
+            <button onClick={handleAdd} disabled={loading}>
+                {loading ? "送信中..." : "コメントする"}
+            </button>
 
             {comments.length === 0 ? (
                 <p>コメントはまだありません</p>
